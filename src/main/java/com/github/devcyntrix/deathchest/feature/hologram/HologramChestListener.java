@@ -9,12 +9,16 @@ import com.github.devcyntrix.hologram.api.Hologram;
 import com.github.devcyntrix.hologram.api.HologramTextLine;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
-public class HologramChestListener implements ChestListener {
+public class HologramChestListener implements ChestListener, Listener {
 
     private final DeathChestPlugin plugin;
     private final HologramService controller;
@@ -70,6 +74,30 @@ public class HologramChestListener implements ChestListener {
         if (!loaded)
             chunk.unload();
         model.setHologram(null);
+    }
+
+    /**
+     * Brings the holograms back because the server discards their entities when the chunk unloads.
+     */
+    @EventHandler
+    public void onEntitiesLoad(EntitiesLoadEvent event) {
+        Chunk chunk = event.getChunk();
+        List<DeathChestModel> models = plugin.getDeathChestService().getChests(chunk.getWorld()).stream()
+                .filter(model -> model.getLocation().getBlockX() >> 4 == chunk.getX() && model.getLocation().getBlockZ() >> 4 == chunk.getZ())
+                .toList();
+        if (models.isEmpty())
+            return;
+
+        // Entities shouldn't be spawned while the chunk is still loading its entities
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (!chunk.getWorld().isChunkLoaded(chunk.getX(), chunk.getZ()))
+                return;
+            for (DeathChestModel model : models) {
+                Hologram hologram = model.getHologram(); // Null if the chest has been destroyed in the meantime
+                if (hologram != null)
+                    hologram.respawn();
+            }
+        });
     }
 
     @Override

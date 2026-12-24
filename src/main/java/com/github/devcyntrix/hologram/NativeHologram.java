@@ -67,6 +67,11 @@ public class NativeHologram implements Hologram {
     }
 
     @Override
+    public void respawn() {
+        this.list.forEach(NativeHologramTextLine::respawn);
+    }
+
+    @Override
     public void delete() {
         this.list.forEach(NativeHologramTextLine::remove);
         this.list.clear();

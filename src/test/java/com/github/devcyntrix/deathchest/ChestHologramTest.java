@@ -10,6 +10,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.*;
 
@@ -70,6 +71,24 @@ public class ChestHologramTest {
         if (!enabled)
             return;
         Assertions.assertEquals(hologramOptions.lines().size(), armorStands.size());
+    }
+
+    @Test
+    @DisplayName("Hologram respawns when its chunk loads again")
+    public void respawnHologram() {
+        World world = model.getWorld();
+        Assertions.assertNotNull(world);
+        int lines = plugin.getDeathChestConfig().hologramOptions().lines().size();
+
+        // Simulates the chunk unload, which discards the armor stands
+        world.getEntitiesByClass(ArmorStand.class).forEach(ArmorStand::remove);
+        Assertions.assertTrue(world.getEntitiesByClass(ArmorStand.class).isEmpty());
+
+        for (int i = 0; i < 2; i++) { // The second time checks that lines aren't duplicated
+            plugin.getServer().getPluginManager().callEvent(new EntitiesLoadEvent(model.getLocation().getChunk(), List.of()));
+            ((ServerMock) plugin.getServer()).getScheduler().performOneTick();
+            Assertions.assertEquals(lines, world.getEntitiesByClass(ArmorStand.class).size());
+        }
     }
 
     @Test

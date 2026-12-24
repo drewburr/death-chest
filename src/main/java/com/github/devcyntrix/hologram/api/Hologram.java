@@ -16,4 +16,11 @@ public interface Hologram {
     HologramTextLine appendLine(@NotNull String line);
 
     void delete();
+
+    /**
+     * Spawns the entities of the hologram again. The server discards them when their chunk unloads.
+     */
+    default void respawn() {
+    }
+
 }

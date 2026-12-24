@@ -327,7 +327,9 @@ public class DeathChestPlugin extends JavaPlugin implements com.github.devcyntri
 
             HologramOptions hologramOptions = getDeathChestConfig().hologramOptions();
             if (hologramOptions.enabled()) {
-                this.deathChestService.registerAdapter(new HologramChestListener(this, hologramService, hologramOptions, placeHolderService));
+                HologramChestListener hologramListener = new HologramChestListener(this, hologramService, hologramOptions, placeHolderService);
+                this.deathChestService.registerAdapter(hologramListener);
+                pluginManager.registerEvents(hologramListener, this);
             }
 
             BreakAnimationOptions breakAnimationOptions = getDeathChestConfig().breakAnimationOptions();

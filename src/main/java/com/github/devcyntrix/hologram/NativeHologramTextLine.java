@@ -2,53 +2,64 @@ package com.github.devcyntrix.hologram;
 
 import com.github.devcyntrix.hologram.api.HologramTextLine;
 import com.google.common.base.Preconditions;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.UUID;
 
 public class NativeHologramTextLine implements HologramTextLine {
 
-    private final UUID armorStand;
+    // The reference is kept instead of the unique id because entities of unloaded chunks cannot be looked up
+    @NotNull
+    private ArmorStand armorStand;
 
     @NotNull
     private Location location;
 
+    @NotNull
+    private String text;
+
     public NativeHologramTextLine(@NotNull Plugin plugin, @NotNull Location location, @NotNull String text) {
         Preconditions.checkNotNull(location.getWorld());
         this.location = location;
+        this.text = text;
+        this.armorStand = spawn();
+    }
+
+    private @NotNull ArmorStand spawn() {
         ArmorStand stand = location.getWorld().spawn(location, ArmorStand.class);
         stand.setMarker(true);
         stand.setInvisible(true);
         stand.setCustomName(text);
         stand.setCustomNameVisible(true);
         stand.setPersistent(false);
-        this.armorStand = stand.getUniqueId();
+        return stand;
+    }
+
+    /**
+     * Replaces the armor stand because it is discarded when its chunk unloads.
+     */
+    public void respawn() {
+        this.armorStand.remove();
+        this.armorStand = spawn();
     }
 
     public void teleport(@NotNull Location location) {
         this.location = location;
-        ArmorStand stand = getArmorStand();
-        if (stand == null || !stand.isValid()) return;
-        stand.teleport(location);
+        if (!armorStand.isValid()) return;
+        armorStand.teleport(location);
     }
 
     @Override
     public void rename(@NotNull String text) {
-        ArmorStand stand = getArmorStand();
-        if (stand == null || !stand.isValid()) return;
-        stand.setCustomName(text);
+        this.text = text;
+        if (!armorStand.isValid()) return;
+        armorStand.setCustomName(text);
     }
 
     @Override
     public void remove() {
-        ArmorStand stand = getArmorStand();
-        if (stand == null || !stand.isValid()) return;
-        stand.remove();
+        armorStand.remove();
     }
 
 
@@ -56,7 +67,7 @@ public class NativeHologramTextLine implements HologramTextLine {
         return location.clone();
     }
 
-    public @Nullable ArmorStand getArmorStand() {
-        return (ArmorStand) Bukkit.getEntity(armorStand);
+    public @NotNull ArmorStand getArmorStand() {
+        return armorStand;
     }
 }
