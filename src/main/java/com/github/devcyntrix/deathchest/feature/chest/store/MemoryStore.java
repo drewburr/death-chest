@@ -3,8 +3,9 @@ package com.github.devcyntrix.deathchest.feature.chest.store;
 import com.github.devcyntrix.deathchest.DeathChestPlugin;
 import com.github.devcyntrix.deathchest.api.DeathChestStore;
 import com.github.devcyntrix.deathchest.feature.chest.DeathChestModel;
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
+import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.Table;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
@@ -17,7 +18,8 @@ import java.util.Set;
 
 public class MemoryStore implements DeathChestStore {
 
-    private final Multimap<World, DeathChestModel> deathChestsCache = HashMultimap.create();
+    // Keyed by location because the hash code of a model changes during its lifetime
+    private final Table<World, Location, DeathChestModel> deathChestsCache = HashBasedTable.create();
 
     @Override
     public ConfigurationSection getDefaultOptions() {
@@ -31,13 +33,13 @@ public class MemoryStore implements DeathChestStore {
 
     @Override
     public void put(DeathChestModel chest) {
-        this.deathChestsCache.put(chest.getWorld(), chest);
+        this.deathChestsCache.put(chest.getWorld(), chest.getLocation(), chest);
     }
 
     @Override
     public void update(Collection<DeathChestModel> chests) {
         for (DeathChestModel chest : chests) {
-            this.deathChestsCache.put(chest.getWorld(), chest);
+            this.deathChestsCache.put(chest.getWorld(), chest.getLocation(), chest);
         }
     }
 
@@ -48,12 +50,12 @@ public class MemoryStore implements DeathChestStore {
 
     @Override
     public Set<DeathChestModel> getChests(@NotNull World world) {
-        return new HashSet<>(this.deathChestsCache.get(world));
+        return new HashSet<>(this.deathChestsCache.row(world).values());
     }
 
     @Override
     public void remove(@NotNull DeathChestModel chest) {
-        this.deathChestsCache.remove(chest.getWorld(), chest);
+        this.deathChestsCache.remove(chest.getWorld(), chest.getLocation());
     }
 
     @Override

@@ -3,10 +3,11 @@ package com.github.devcyntrix.deathchest.feature.chest.store;
 import com.github.devcyntrix.deathchest.DeathChestPlugin;
 import com.github.devcyntrix.deathchest.api.DeathChestStore;
 import com.github.devcyntrix.deathchest.feature.chest.DeathChestModel;
-import com.google.common.collect.HashMultimap;
+import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Multimap;
+import com.google.common.collect.Table;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
@@ -25,7 +26,8 @@ import java.util.stream.Collectors;
  */
 public class YamlStore implements DeathChestStore {
 
-    private final Multimap<World, DeathChestModel> deathChestsCache = HashMultimap.create();
+    // Keyed by location because the hash code of a model changes during its lifetime
+    private final Table<World, Location, DeathChestModel> deathChestsCache = HashBasedTable.create();
 
     @Override
     public ConfigurationSection getDefaultOptions() {
@@ -97,20 +99,20 @@ public class YamlStore implements DeathChestStore {
                     .map(map -> DeathChestModel.deserialize(map, plugin.getDeathChestConfig().inventoryOptions(), plugin.getPlaceHolderService()))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
-            this.deathChestsCache.putAll(world, list);
+            list.forEach(model -> this.deathChestsCache.put(world, model.getLocation(), model));
         }
 
     }
 
     @Override
     public void put(DeathChestModel chest) {
-        this.deathChestsCache.put(chest.getWorld(), chest);
+        this.deathChestsCache.put(chest.getWorld(), chest.getLocation(), chest);
     }
 
     @Override
     public void update(Collection<DeathChestModel> chests) {
         for (DeathChestModel chest : chests) {
-            this.deathChestsCache.put(chest.getWorld(), chest);
+            this.deathChestsCache.put(chest.getWorld(), chest.getLocation(), chest);
         }
     }
 
@@ -121,12 +123,12 @@ public class YamlStore implements DeathChestStore {
 
     @Override
     public Set<DeathChestModel> getChests(@NotNull World world) {
-        return new HashSet<>(this.deathChestsCache.get(world));
+        return new HashSet<>(this.deathChestsCache.row(world).values());
     }
 
     @Override
     public void remove(@NotNull DeathChestModel chest) {
-        this.deathChestsCache.remove(chest.getWorld(), chest);
+        this.deathChestsCache.remove(chest.getWorld(), chest.getLocation());
     }
 
     @Override
@@ -135,7 +137,7 @@ public class YamlStore implements DeathChestStore {
         for (World world : Bukkit.getWorlds()) {
             File worldFile = getFile(world, true);
 
-            List<Map<String, Object>> collect = deathChestsCache.get(world).stream()
+            List<Map<String, Object>> collect = deathChestsCache.row(world).values().stream()
                     .map(DeathChestModel::serialize)
                     .collect((Supplier<List<Map<String, Object>>>) Lists::newArrayList, List::add, List::addAll);
             YamlConfiguration configuration = new YamlConfiguration();
