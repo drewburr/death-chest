@@ -139,7 +139,9 @@ tasks {
     }
     shadowJar {
         relocate("org.bstats", "com.github.devcyntrix.deathchest.metrics")
-        archiveFileName.set("deathchest.jar")
+        // The release workflow passes the tag without the "v", e.g. 3.0.1-mc26.3-1
+        val releaseVersion = providers.gradleProperty("releaseVersion")
+        archiveFileName.set(releaseVersion.map { "deathchest-$it.jar" }.orElse("deathchest.jar"))
     }
 }
 

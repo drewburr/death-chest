@@ -3,6 +3,7 @@ Unreleased:
 * Fix the bug that chests are saved multiple times and destroyed chests come back with their items after a restart
 * Fix the bug that holograms disappear when their chunk unloads or the server restarts
 * Turn auto-update off by default because it would replace this fork with the upstream version
+* Release jars have the version in their file name
 
 3.0.0:
 * Fix the bug that the chests spawns empty and the loot drops
