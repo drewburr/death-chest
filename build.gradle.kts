@@ -69,9 +69,9 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.110.0")
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v26.3:4.134.1")
     // Paper is necessary for the mockbukkit library
-    testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
+    testImplementation("io.papermc.paper:paper-api:26.3.build.278-stable")
 
     // Adventure
     testImplementation("net.kyori:adventure-platform-bukkit:4.3.0")
@@ -90,7 +90,7 @@ dependencies {
 }
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
 
 val javaLauncherService = javaToolchains.launcherFor {
@@ -121,7 +121,7 @@ tasks {
         }
     }
     compileTestJava {
-        options.release.set(21)
+        options.release.set(25)
     }
     test {
         useJUnitPlatform()
@@ -133,7 +133,7 @@ tasks {
         }
     }
     runServer {
-        minecraftVersion("26.2")
+        minecraftVersion("26.3")
         javaLauncher = javaLauncherService
 
     }
@@ -163,7 +163,7 @@ hangarPublish {
                 jar = tasks.shadowJar.flatMap { it.archiveFile }
                 println(jar.get().asFile)
                 println(version)
-                platformVersions.set(listOf("1.20-26.2"))
+                platformVersions.set(listOf("1.20-26.3"))
                 dependencies.url("ProtocolLib", "https://www.spigotmc.org/resources/protocollib.1997/") {
                     required.set(false)
                 }
