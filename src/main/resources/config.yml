@@ -5,7 +5,8 @@
 
 # I recommend leaving this on true to receive notification if I published an update.
 update-checker: true
-auto-update: true
+# Installs new upstream releases automatically. This is off by default because it would replace this fork.
+auto-update: false
 
 # Uses the Duration Format Utils class from the Apache lang dependency
 # https://commons.apache.org/proper/commons-lang/apidocs/org/apache/commons/lang3/time/DurationFormatUtils.html

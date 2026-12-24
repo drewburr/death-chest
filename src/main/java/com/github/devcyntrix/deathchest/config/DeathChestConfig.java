@@ -30,7 +30,7 @@ public record DeathChestConfig(
         int configVersion = config.getInt("config-version");
         boolean debug = config.getBoolean("debug", false);
         boolean updateCheck = config.getBoolean("update-checker", true);
-        boolean autoUpdate = config.getBoolean("auto-update", true);
+        boolean autoUpdate = config.getBoolean("auto-update", false);
         String durationFormat = config.getString("duration-format", "mm:ss");
 
         ChestOptions chestOptions = ChestOptions.load(config.getConfigurationSection("chest"));
